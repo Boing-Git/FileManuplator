@@ -1052,7 +1052,7 @@ dependencies = [
 
 [[package]]
 name = "fm-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dirs 6.0.0",
  "hex",
@@ -1067,7 +1067,7 @@ dependencies = [
 
 [[package]]
 name = "fm-mobile"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "fm-core",
  "serde",
