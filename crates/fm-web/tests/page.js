@@ -24,9 +24,15 @@
   };
   // Presses Save and catches what would be downloaded.
   const caught = [];
-  const press = HTMLAnchorElement.prototype.click;
+  const blobs = new Map(); // what each address the page made stands for
+  const [press, make] = [HTMLAnchorElement.prototype.click, URL.createObjectURL];
+  URL.createObjectURL = (blob) => {
+    const url = make.call(URL, blob);
+    blobs.set(url, blob);
+    return url;
+  };
   HTMLAnchorElement.prototype.click = function () {
-    if (this.download) caught.push([this.download, fetch(this.href).then((r) => r.blob()).catch((e) => { throw new Error(`${this.download} can't be saved: ${e.message}`); })]);
+    if (this.download) caught.push(new File([blobs.get(this.href)], this.download));
     else press.call(this);
   };
   async function finish(root, button) {
@@ -39,8 +45,7 @@
     card.querySelector(".btn.filled").click();
     const count = card.querySelectorAll(".item").length || 1;
     await until(() => caught.length === count, 20000);
-    const files = await Promise.all(caught.map(async ([name, blob]) => new File([await blob], name)));
-    return { files, note: card.querySelector(".notice")?.textContent };
+    return { files: [...caught], note: card.querySelector(".notice")?.textContent };
   }
   async function pick(files) {
     const root = tab("Converter");
@@ -238,6 +243,7 @@
     });
   } finally {
     HTMLAnchorElement.prototype.click = press;
+    URL.createObjectURL = make;
     say(`DONE ${good} passed, ${bad} failed`);
   }
 })();
