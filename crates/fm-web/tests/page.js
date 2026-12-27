@@ -71,7 +71,7 @@
     return `${el.duration.toFixed(1)} s${kind === "video" ? ` ${el.videoWidth}x${el.videoHeight}` : ""}`;
   }
   async function check(file, target) {
-    const magic = { png: "\x89PNG", jpg: "\xff\xd8\xff", webp: "RIFF", gif: "GIF8", bmp: "BM", docx: "PK", odt: "PK", epub: "PK", wav: "RIFF", flac: "fLaC", ogg: "OggS", webm: "\x1aE\xdf\xa3", mkv: "\x1aE\xdf\xa3" }[target];
+    const magic = { png: "\u2030PNG", jpg: "\xff\xd8\xff", webp: "RIFF", gif: "GIF8", bmp: "BM", docx: "PK", odt: "PK", epub: "PK", wav: "RIFF", flac: "fLaC", ogg: "OggS", webm: "\x1aE\xdf\xa3", mkv: "\x1aE\xdf\xa3" }[target];
     if (!file.size) throw new Error("empty file");
     if (magic && !(await latin(file, 8)).startsWith(magic)) throw new Error("wrong kind of file");
     if (["png", "jpg", "webp", "gif", "bmp"].includes(target)) {
