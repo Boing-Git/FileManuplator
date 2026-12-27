@@ -28,7 +28,8 @@ pub fn detect_mime_type(path: &Path) -> String {
     guess_from_extension(path)
 }
 
-fn guess_from_extension(path: &Path) -> String {
+/// The MIME type the name alone suggests.
+pub fn guess_from_extension(path: &Path) -> String {
     let ext = path
         .extension()
         .and_then(|e| e.to_str())

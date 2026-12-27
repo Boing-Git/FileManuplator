@@ -1,13 +1,15 @@
 [workspace]
 # The desktop app. The Android/iOS app (crates/fm-mobile) is built by the
-# Tauri CLI for phone targets, so it stays outside this workspace with its own
-# lockfile; see crates/fm-mobile/README.md.
+# Tauri CLI for phone targets and the web version (crates/fm-web) for
+# WebAssembly, so both stay outside this workspace with their own lockfiles;
+# see their READMEs.
 members = [
     "crates/fm-core",
     "crates/fm-gtk",
 ]
 exclude = [
     "crates/fm-mobile/src-tauri",
+    "crates/fm-web",
 ]
 resolver = "2"
 

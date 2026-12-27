@@ -1,0 +1,16 @@
+{
+  "name": "FileManuplator",
+  "short_name": "FileManuplator",
+  "description": "Convert pictures, videos, sound and documents in your browser.",
+  "id": "/apps/filemanuplator/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#6750A4",
+  "theme_color": "#6750A4",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

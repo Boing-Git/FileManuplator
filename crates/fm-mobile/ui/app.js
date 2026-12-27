@@ -4,6 +4,9 @@
 "use strict";
 
 const tauri = window.__TAURI__;
+// The web version (crates/fm-web) uses this page too, with its own converter
+// and its own way to run and save.
+const host = window.FM_HOST || {};
 const invoke = (cmd, args) => tauri.core.invoke(cmd, args);
 
 // ---------------------------------------------------------------- icons --
@@ -196,6 +199,7 @@ async function process(meta, file) {
 }
 
 async function runInto(slot, button, meta, file) {
+  if (host.run) return host.run(slot, button, meta, file);
   button.disabled = true;
   slot.replaceChildren(h("div", { class: "progress", role: "progressbar", "aria-label": "Working" }));
   try {
@@ -753,7 +757,7 @@ async function start() {
   const hidden = infos.filter((i) => i.plugin?.tab && i.desktopOnly.length > 0).map((i) => i.plugin.plugin.name);
   for (const bad of infos.filter((i) => i.problem)) console.warn(`${bad.id}: ${bad.problem}`);
 
-  destinations.push({ title: "Converter", icon: "convert", view: converterView(targets, hidden) });
+  destinations.push({ title: "Converter", icon: "convert", view: (host.converterView || converterView)(targets, hidden) });
   for (const info of usable.slice(0, 4)) {
     destinations.push({ title: info.plugin.tab.title, icon: info.plugin.tab.icon, view: pluginView(info) });
   }

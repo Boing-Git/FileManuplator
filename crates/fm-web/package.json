@@ -1,0 +1,14 @@
+{
+  "name": "fm-web",
+  "private": true,
+  "description": "What the web version ships beside fm-core: video and sound (Mediabunny) and documents (pandoc)",
+  "type": "module",
+  "devDependencies": {
+    "@mediabunny/aac-encoder": "1.66.8",
+    "@mediabunny/flac-encoder": "1.66.8",
+    "@mediabunny/mp3-encoder": "1.66.8",
+    "esbuild": "0.27.3",
+    "mediabunny": "1.66.8",
+    "pandoc-wasm": "1.2.0"
+  }
+}

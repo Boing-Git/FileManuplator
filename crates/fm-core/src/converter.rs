@@ -63,6 +63,17 @@ fn wrap_as_code_fence(text: &str, lang_hint: &str) -> String {
     format!("{}{}\n{}{}\n", fence, lang_hint, body, fence)
 }
 
+/// A source, config or data file as Markdown that shows it verbatim, which is
+/// what pandoc is given for files that are not prose.
+pub fn code_as_markdown(path: &Path) -> Result<String, String> {
+    let lang_hint = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_lowercase();
+    Ok(wrap_as_code_fence(&read_text(path)?, &lang_hint))
+}
+
 /// Build the argv list for ImageMagick or FFmpeg.
 fn build_command(tool: Tool, binary: &str, input: &Path, output: &Path) -> Vec<String> {
     match tool {
@@ -280,7 +291,7 @@ pub fn run_conversion(
             }
 
             // raw_text: preserve structure by wrapping in code fence
-            let original_text = match read_text(input_path) {
+            let wrapped = match code_as_markdown(input_path) {
                 Ok(t) => t,
                 Err(msg) => {
                     return ConversionResult {
@@ -315,13 +326,6 @@ pub fn run_conversion(
                     },
                 };
             }
-
-            let lang_hint = input_path
-                .extension()
-                .and_then(|e| e.to_str())
-                .unwrap_or("")
-                .to_lowercase();
-            let wrapped = wrap_as_code_fence(&original_text, &lang_hint);
 
             // md target: write wrapped fence directly
             if target_ext == "md" || target_ext == "markdown" {

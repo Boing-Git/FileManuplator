@@ -1,0 +1,66 @@
+name: Web
+
+# Builds crates/fm-web and puts the result on the `web` branch, from where
+# vehlidunia.com takes it. Nothing changes on the site until the site is built.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crates/fm-web
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the plugins to bundle
+        run: |
+          repo=https://github.com/Boing-Git/FileManuplator-Plugins
+          ref=main
+          if [[ "$GITHUB_REF" == refs/tags/* ]] &&
+             git ls-remote --exit-code --tags "$repo" "$GITHUB_REF_NAME" >/dev/null; then
+            ref="$GITHUB_REF_NAME"
+          fi
+          git clone --depth 1 --branch "$ref" "$repo" "$RUNNER_TEMP/FM-Plugins"
+          echo "FM_PLUGINS_DIR=$RUNNER_TEMP/FM-Plugins" >> "$GITHUB_ENV"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip1
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/fm-web
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check and test
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+
+      - name: Build
+        run: |
+          npm ci
+          node build.mjs
+
+      - name: Put it on the web branch
+        # One commit with no history: the branch only ever holds the newest build.
+        working-directory: crates/fm-web/dist
+        run: |
+          git init -q -b web
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Web build of $GITHUB_REF_NAME ($GITHUB_SHA)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" web

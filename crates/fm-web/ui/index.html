@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>FileManuplator: convert files in your browser</title>
+    <meta name="description" content="Convert pictures, videos, sound and documents, crop and shrink photos, trim videos and split big files. Free, and your files never leave your device." />
+    <meta property="og:title" content="FileManuplator" />
+    <meta property="og:description" content="Convert pictures, videos, sound and documents in your browser. Your files never leave your device." />
+    <meta property="og:image" content="https://vehlidunia.com/apps/filemanuplator/icon-512.png" />
+    <link rel="canonical" href="https://vehlidunia.com/apps/filemanuplator/" />
+    <meta name="theme-color" content="#fef7ff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141218" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="FileManuplator" />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="web.css" />
+  </head>
+  <body class="web">
+    <header class="top-bar">
+      <img class="brand" src="icon.svg" alt="" width="32" height="32" />
+      <h1 id="title">FileManuplator</h1>
+      <button class="icon-button" id="scheme-button" type="button" aria-label="Colour scheme"></button>
+    </header>
+
+    <main id="page" tabindex="-1">
+      <noscript><p class="lede">FileManuplator converts files right in your browser, so it needs JavaScript.</p></noscript>
+    </main>
+
+    <nav class="nav-bar" id="nav" aria-label="Tools"></nav>
+
+    <div class="drop-here" aria-hidden="true"><strong>Drop it here</strong></div>
+    <div class="snackbar" id="snackbar" role="status" aria-live="polite" hidden></div>
+
+    <dialog class="sheet" id="scheme-sheet" aria-labelledby="scheme-heading">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <h2 id="scheme-heading">Colour scheme</h2>
+      <div class="swatches" id="swatches"></div>
+      <h2>Mode</h2>
+      <div class="segmented" id="modes" role="group" aria-label="Light or dark"></div>
+    </dialog>
+
+    <script src="boot.js"></script>
+    <script src="web.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

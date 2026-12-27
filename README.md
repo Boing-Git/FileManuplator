@@ -15,6 +15,7 @@ Rather than reinventing the wheel, filemanuplator acts as a smart routing and or
 * **Colour roles for plugin authors:** a plugin can give any widget `color = "error"` (or `primary`, `secondary`, `tertiary`) to show danger or emphasis. The role follows whatever scheme the user picked, in light and dark.
 * **HTML Runner:** pick an HTML file and see it run the way a phone shows it, live in a phone-sized frame on desktop (it runs again every time you save the file) and full-screen in the mobile app.
 * **Mobile app:** Android (APK and AAB) and iOS (unsigned IPA) builds that bundle the plugins. Tools that only need the built-in engine (PhotoForge, the HTML Runner, image conversion) work on the phone; plugins that need FFmpeg, ImageMagick or Pandoc stay desktop-only and the app says so.
+* **Web version:** the same engine and page in a browser, with video, sound and documents too. Files never leave the device.
 * **Declarative TOML Plugin Architecture:** Create complete custom tools and conversion pipelines by defining a single TOML file—no app recompilation required.
 * **Interactive Image Canvas:** Built-in interactive crop/canvas tool featuring rule-of-thirds grid, corner resize handles, selection translation (middle drag), aspect ratio locking, and strict image bounds clamping.
 * **Multi-Engine Pipeline Execution:** Seamlessly chain external tools (`ImageMagick`, `FFmpeg`, `Pandoc`, `par2`, `chdman`) with dynamic variable interpolation. Commands are run directly, never through a shell.
@@ -179,6 +180,12 @@ Release builds are made by CI (see below). To build one yourself, see [crates/fm
 
 ---
 
+## 🌐 Web version
+
+`crates/fm-web` is the phone app's page with `fm-core` compiled to WebAssembly. The browser's own encoders stand in for FFmpeg and pandoc runs as WebAssembly, so pictures, videos, sound, documents, PhotoForge, the HTML Runner and the Video Trimmer all work without installing anything. PDF output and the plugins that need other programs stay in the apps. See [crates/fm-web/README.md](crates/fm-web/README.md).
+
+---
+
 ## 🛠️ Building & Running
 
 FileManipulator's desktop app is a Rust application with a GTK4 / Libadwaita frontend.
@@ -221,7 +228,7 @@ bash packaging/linux/install.sh        # install into ~/.local
 ```
 
 ### Releases
-Pushing a `v*` tag runs both workflows and attaches everything to that tag's GitHub release:
+Pushing a `v*` tag runs `build.yml` and `mobile.yml`, which attach everything to that tag's GitHub release, and `web.yml`, which puts the web version on the `web` branch:
 
 | File | Built by |
 | :--- | :--- |
@@ -248,6 +255,7 @@ WebKitGTK 6.0 is optional everywhere: it is loaded only when the HTML Runner sho
 | `crates/fm-core` | Plugin schema, validation, condition evaluator, pipeline engine, conversion routing, colour schemes |
 | `crates/fm-gtk` | The GTK4 / Libadwaita desktop app |
 | `crates/fm-mobile` | The Android / iOS app (Tauri 2). Built by the Tauri CLI, so it is outside the Cargo workspace. |
+| `crates/fm-web` | The web version. Built for WebAssembly, so it is outside the Cargo workspace too. |
 | `packaging/icon` | The app icon (SVG source and 1024 px PNG) |
 | `packaging/linux` | Tarball installer, Flatpak manifest |
 
