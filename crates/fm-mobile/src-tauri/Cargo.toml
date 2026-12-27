@@ -1,6 +1,6 @@
 [package]
 name = "fm-mobile"
-version = "0.1.1"
+version = "0.1.2"
 description = "filemanuplator for Android and iOS"
 edition = "2024"
 rust-version = "1.90"

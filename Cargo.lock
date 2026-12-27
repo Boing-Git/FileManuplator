@@ -561,7 +561,7 @@ dependencies = [
 
 [[package]]
 name = "fm-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "dirs",
  "hex",
@@ -576,7 +576,7 @@ dependencies = [
 
 [[package]]
 name = "fm-gtk"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "async-channel",
  "dirs",
