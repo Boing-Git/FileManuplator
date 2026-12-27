@@ -13,7 +13,7 @@ The page reads files with an ordinary `<input type="file">`, sends them to Rust,
 
 ## Plugins
 
-`build.rs` bundles the plugins from `$FM_PLUGINS_DIR`, or from `../../../../FM-Plugins` (an FM-Plugins checkout next to this repository) when that is unset. Plugins whose pipeline starts a program (`exec`, `ffmpeg`, `magick`, `pandoc`, `wkhtmltopdf`, `chdman`, `par2`) are listed as desktop-only in the app instead of getting a tab.
+`build.rs` bundles the plugins from `$FM_PLUGINS_DIR`, or from `../../../../FM-Plugins` when that is unset. That is a checkout next to this repository: run `git clone https://github.com/Boing-Git/FileManuplator-Plugins ../FM-Plugins` in the repository's root. Plugins whose pipeline starts a program (`exec`, `ffmpeg`, `magick`, `pandoc`, `wkhtmltopdf`, `chdman`, `par2`) are listed as desktop-only in the app instead of getting a tab.
 
 ## Building
 

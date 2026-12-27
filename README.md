@@ -2,6 +2,8 @@
 
 **filemanuplator** is a fast, extensible universal file converter and manipulator. The desktop app is built with Rust, GTK4 and libadwaita; the same engine and the same plugins also run in an Android and iOS app. Both follow Material 3 Expressive.
 
+**Download:** ready-made desktop, Android and iOS files are on the [releases page](https://github.com/Boing-Git/FileManuplator/releases). [Which one works where](#releases) is below.
+
 Rather than reinventing the wheel, filemanuplator acts as a smart routing and orchestration layer on top of industry-standard conversion engines (**FFmpeg**, **ImageMagick**, and **Pandoc**). It detects files by their content (MIME type) and supports dynamically loaded plugins to provide rich, specialized editing workflows.
 
 ---
@@ -129,7 +131,7 @@ algorithm = "sha256"
 destination = "{output.dir}/{file.name}.sha256"
 ```
 
-Available actions include `copy`, `regex_copy`, `delete`, `echo`, `checksum`, `split_bytes`, `join_bytes`, `split_csv`, `join_csv`, `write_text`, `resize`, `crop_image_visually`, `export_image`, `rotate`, `adjust`, `convert_format`, `create_directories`, the general-purpose `exec`, and the external-tool shorthands `ffmpeg`, `magick`, `pandoc`, `wkhtmltopdf`, `chdman`, `par2`. Each action's fields and examples, and the full `condition` syntax (`==`, `<`, `>`, `and`, `or`, `not`, `in`, `.startswith()`), are documented in the [FM-Plugins README](https://github.com/Boing-Git/FileManuplator-Plugins#readme).
+Available actions include `copy`, `regex_copy`, `delete`, `echo`, `checksum`, `split_bytes`, `join_bytes`, `split_csv`, `join_csv`, `write_text`, `resize`, `crop_image_visually`, `export_image`, `rotate`, `adjust`, `convert_format`, `create_directories`, the general-purpose `exec`, and the external-tool shorthands `ffmpeg`, `magick`, `pandoc`, `wkhtmltopdf`, `chdman`, `par2`. Each action's fields and examples, and the full `condition` syntax (`==`, `!=`, `<`, `<=`, `>`, `>=`, `and`, `or`, `not`, `in`, `.startswith()`, `.endswith()`, `.contains()`), are documented in the [FM-Plugins README](https://github.com/Boing-Git/FileManuplator-Plugins#readme).
 
 **On phones** there are no external programs, so a plugin that uses `exec`, `ffmpeg`, `magick`, `pandoc`, `wkhtmltopdf`, `chdman` or `par2` is shown as desktop-only in the mobile app. Everything else, `export_image` included, runs on the phone. The mobile app saves one result per run, the file a pipeline writes to `{output.path}`.
 
@@ -210,7 +212,7 @@ Rust itself comes from [rustup](https://rustup.rs) or your distribution.
 ```bash
 cargo test --workspace
 ```
-Some tests run the real plugins from an [FM-Plugins](https://github.com/Boing-Git/FileManuplator-Plugins) checkout next to this repository (`../FM-Plugins`) and shell out to `ffmpeg`; `nix-shell` provides ffmpeg, and the tests skip themselves when either is missing.
+Some tests run the real plugins from an [FM-Plugins](https://github.com/Boing-Git/FileManuplator-Plugins) checkout next to this repository (`git clone https://github.com/Boing-Git/FileManuplator-Plugins ../FM-Plugins`; the folder name matters) and shell out to `ffmpeg`; `nix-shell` provides ffmpeg, and the tests skip themselves when either is missing.
 
 ### Packaging
 ```bash
