@@ -313,12 +313,19 @@ function showFiles(slot, { files, note }, before) {
   const after = files.reduce((n, f) => n + f.blob.size, 0);
   const saved = before && files.length === 1 && after < before * 0.95 ? ` · ${Math.round((1 - after / before) * 100)}% smaller` : "";
   const card = h("div", { class: "result" });
+  // Name and Save first, so neither is ever below the fold.
+  const saveButton = (words) => h("button", { class: "btn filled", type: "button", onclick: () => save(files) }, h("span", { html: icon("save") }), words);
   if (files.length === 1) {
-    card.append(...[preview(files[0])].filter(Boolean));
-    card.append(h("div", { class: "result-meta" }, h("strong", {}, files[0].name), h("span", { class: "supporting" }, formatSize(after) + saved)));
+    card.append(
+      h("div", { class: "result-head" },
+        h("div", { class: "result-meta" }, h("strong", { class: "name" }, files[0].name), h("span", { class: "supporting" }, formatSize(after) + saved)),
+        saveButton("Save"),
+      ),
+      ...[preview(files[0])].filter(Boolean),
+    );
   } else {
     card.append(
-      h("strong", {}, `${files.length} files · ${formatSize(after)}`),
+      h("div", { class: "result-head" }, h("strong", {}, `${files.length} files · ${formatSize(after)}`), saveButton("Save all")),
       h("div", { class: "list" }, ...files.map((f) =>
         h("div", { class: "item" },
           h("div", { class: "item-text" }, h("span", { class: "item-title" }, f.name), h("span", { class: "supporting" }, formatSize(f.blob.size))),
@@ -327,9 +334,10 @@ function showFiles(slot, { files, note }, before) {
     );
   }
   if (note) card.append(h("div", { class: "notice" }, h("span", { html: icon("info") }), h("p", {}, note)));
-  card.append(h("button", { class: "btn filled big", type: "button", onclick: () => save(files) }, h("span", { html: icon("save") }), files.length === 1 ? "Save" : "Save all"));
   slot.replaceChildren(card);
-  card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  const show = () => card.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  show();
+  for (const event of ["load", "loadedmetadata"]) card.addEventListener(event, show, { capture: true, once: true }); // the preview has its height now
 }
 
 // Shows progress in `slot` while `work` runs, then its result.
@@ -396,7 +404,7 @@ function converter() {
       body.replaceChildren(
         h("button", { class: "pick", type: "button", onclick: () => input.click() },
           h("span", { class: "pick-icon", html: icon("file") }),
-          h("strong", {}, "Choose a file"),
+          h("strong", {}, matchMedia("(hover: hover)").matches ? "Choose a file or drop it here" : "Choose a file"),
           h("span", { class: "supporting" }, "Pictures, videos, sound and documents. They are changed right here and never uploaded."),
         ),
       );
@@ -404,14 +412,19 @@ function converter() {
     }
     const [file] = files;
     const size = files.reduce((n, f) => n + f.size, 0);
-    const run = h("button", { class: "btn filled big", type: "button" }, chosen && !chosen.convert ? chosen.label : "Convert");
-    run.disabled = !chosen;
+    const run = h("button", { class: "btn filled big", type: "button" }, "Convert");
+    run.disabled = true;
     run.onclick = () => working(slot, run, chosen.run, files.length === 1 ? file.size : 0);
-    const explain = groups.length
-      ? chosen?.about
-      : files.length > 1
-        ? "These files are of different kinds. Choose files that are alike, or all the parts of one split file."
-        : "Nothing here can change this kind of file yet. The desktop app may.";
+    const nothing = files.length > 1
+      ? "These files are of different kinds. Choose files that are alike, or all the parts of one split file."
+      : "Nothing here can change this kind of file yet. The desktop app may.";
+    const explain = h("p", { class: "lede explain", hidden: groups.length > 0 }, nothing);
+    const update = (verb) => {
+      run.textContent = verb;
+      run.disabled = false;
+      explain.textContent = chosen.about ?? "";
+      explain.hidden = !chosen.about;
+    };
     body.replaceChildren(
       h("div", { class: "list" },
         h("div", { class: "item" },
@@ -429,19 +442,19 @@ function converter() {
           h("div", { class: "chips", role: "radiogroup", "aria-label": group.title },
             ...group.list.map((c) =>
               h("button", {
-                class: "chip", type: "button", role: "radio", "aria-checked": String(chosen === c), "data-id": c.id,
-                onclick: () => {
-                  chosen = Object.assign(c, { convert: group.title !== "More tools" });
+                class: "chip", type: "button", role: "radio", "aria-checked": "false",
+                onclick: ({ currentTarget }) => {
+                  chosen = c;
+                  for (const chip of body.querySelectorAll(".chip")) chip.setAttribute("aria-checked", String(chip === currentTarget));
                   slot.replaceChildren();
-                  render();
-                  body.querySelector(`[data-id="${CSS.escape(c.id)}"]`)?.focus({ preventScroll: true });
+                  update(group.title === "More tools" ? c.label : "Convert");
                 },
               }, h("span", { html: icon("check") }), c.label),
             ),
           ),
         ),
       ),
-      ...(explain ? [h("p", { class: "lede explain" }, explain)] : []),
+      explain,
       ...(groups.length ? [h("div", { class: "actions" }, run)] : []),
     );
   }
