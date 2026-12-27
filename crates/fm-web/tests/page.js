@@ -78,7 +78,9 @@
     return "";
   }
   let [good, bad] = [0, 0];
+  const only = new URLSearchParams(location.search).get("only"); // ?only=csv|Discord runs just the tests whose names match
   async function test(name, work) {
+    if (only && !new RegExp(only).test(name)) return;
     const from = performance.now();
     try {
       say(`PASS ${name}: ${(await work()) ?? ""} [${((performance.now() - from) / 1000).toFixed(1)} s]`);
