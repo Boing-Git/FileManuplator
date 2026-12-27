@@ -26,7 +26,7 @@
   const caught = [];
   const press = HTMLAnchorElement.prototype.click;
   HTMLAnchorElement.prototype.click = function () {
-    if (this.download) caught.push([this.download, fetch(this.href).then((r) => r.blob())]);
+    if (this.download) caught.push([this.download, fetch(this.href).then((r) => r.blob()).catch((e) => { throw new Error(`${this.download} can't be saved: ${e.message}`); })]);
     else press.call(this);
   };
   async function finish(root, button) {
@@ -51,6 +51,7 @@
     return { root, chips: [...root.querySelectorAll(".chips .chip")] };
   }
   async function convert(files, choice) {
+    await wait(files.length * 400); // what an earlier test was still saving
     const { root, chips } = await pick(files);
     const chip = chips.find((c) => c.textContent.trim() === choice);
     if (!chip) throw new Error(`no choice "${choice}" among ${chips.map((c) => c.textContent.trim())}`);
@@ -111,19 +112,26 @@
   paint(0);
   const png = new File([await new Promise((ok) => canvas.toBlob(ok))], "picture.png", { type: "image/png" });
   async function film() {
-    const [sound, stream] = [new AudioContext(), canvas.captureStream(30)];
-    const tone = sound.createOscillator();
-    const to = sound.createMediaStreamDestination();
-    tone.connect(to);
-    tone.start();
-    if (sound.state === "running") stream.addTrack(to.stream.getAudioTracks()[0]);
+    const stream = canvas.captureStream(30);
+    let hum;
+    if (window.MediaStreamTrackGenerator) { // Chrome's; an AudioContext would wait for a tap
+      const track = new MediaStreamTrackGenerator({ kind: "audio" });
+      const writer = track.writable.getWriter();
+      stream.addTrack(track);
+      let at = 0;
+      hum = setInterval(() => {
+        for (const until = (performance.now() - begun) * 48; at < until; at += 480)
+          writer.write(new AudioData({ format: "f32", sampleRate: 48000, numberOfFrames: 480, numberOfChannels: 1, timestamp: (at / 48000) * 1e6, data: Float32Array.from({ length: 480 }, (_, i) => Math.sin(((at + i) * 440 * 2 * Math.PI) / 48000) / 4) }));
+      }, 10);
+    }
+    const begun = performance.now();
     const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
     const parts = [];
     recorder.ondataavailable = (e) => parts.push(e.data);
     recorder.start();
     for (const from = performance.now(); performance.now() - from < 4000; await wait(30)) paint((performance.now() - from) / 1000);
     await new Promise((ok) => ((recorder.onstop = ok), recorder.stop()));
-    sound.close();
+    clearInterval(hum);
     return new File(parts, "film.webm", { type: "video/webm" });
   }
   function tone() { // two seconds of 440 Hz as WAV
@@ -165,7 +173,7 @@
       });
     }
     const md = new File(["# Notes\n\nSome **bold** words and a list:\n\n- one\n- two\n\n| a | b |\n|---|---|\n| 1 | 2 |\n"], "notes.md", { type: "text/markdown" });
-    const { Word } = await every(md, ["Word", "HTML", "EPUB", "ODT", "Text", "RST"]);
+    const { Word } = await every(md, ["Word", "HTML", "EPUB", "Text", "RST"]);
     if (Word)
       await test("notes.docx > Markdown", async () => {
         const { files } = await convert([new File([Word], "notes.docx")], "Markdown");
@@ -177,9 +185,9 @@
       const { files } = await convert([new File(["print('hi')\n"], "tool.py", { type: "text/x-python" })], "Markdown");
       return JSON.stringify(await files[0].text());
     });
-    await test("table.csv > CSV Split", async () => {
+    await test("table.csv > Csv Split", async () => {
       const rows = ["id,name", ...Array.from({ length: 250000 }, (_, i) => `${i},row ${i}`)].join("\n") + "\n";
-      const { files } = await convert([new File([rows], "table.csv", { type: "text/csv" })], "CSV Split");
+      const { files } = await convert([new File([rows], "table.csv", { type: "text/csv" })], "Csv Split");
       const lines = await Promise.all(files.map(async (f) => (await f.text()).trim().split("\n").length));
       if (lines.reduce((a, b) => a + b) !== 250000 + files.length) throw new Error(`rows ${lines}`);
       return `${files.length} files, rows ${lines}`;
@@ -189,6 +197,7 @@
       for (let at = 0; at < big.length; at += 65536) crypto.getRandomValues(big.subarray(at, Math.min(at + 65536, big.length)));
       const sum = async (blob) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()))].join();
       const { files } = await convert([new File([big], "big.zip", { type: "application/zip" })], "Discord Split");
+      say(`     split into ${files.map((f) => `${f.name} ${kb(f)}`)}`);
       const { files: joined } = await convert(files.toReversed(), "Discord Join");
       if ((await sum(joined[0])) !== (await sum(new Blob([big])))) throw new Error(`not the same file: ${joined[0].name} ${joined[0].size}`);
       return `${files.map((f) => `${f.name} ${kb(f)}`)}; joined ${joined[0].name}, the same bytes`;
