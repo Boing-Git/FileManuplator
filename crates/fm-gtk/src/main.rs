@@ -4,6 +4,7 @@ use fm_core::detector::detect_mime_type;
 use fm_core::engine::execute_pipeline;
 use fm_core::parser::load_plugins_from_dir;
 use fm_core::types::{ConversionResult, ConversionRoute, FileContext, Plugin};
+use fm_core::validate::needs_its_tab;
 
 mod appearance;
 mod marketplace;
@@ -434,12 +435,7 @@ fn build_main_page(
             s.plugin_targets.clear();
             let plugins = s.plugins.clone();
             for plugin in &plugins {
-                let plugin_mimes = if plugin.mime_types.is_empty() {
-                    vec!["*/*".to_string()]
-                } else {
-                    plugin.mime_types.clone()
-                };
-                let matches_mime = plugin_mimes.iter().any(|m| m == &mime || m == "*/*");
+                let matches_mime = plugin.accepts_mime(&mime);
 
                 let matches_ext = if let Some(exts) = &plugin.extensions {
                     let file_ext = path
@@ -467,6 +463,7 @@ fn build_main_page(
                 if let Some(target) = &plugin.target
                     && matches_mime
                     && matches_ext
+                    && !needs_its_tab(plugin)
                 {
                     s.plugin_targets.insert(target.clone(), plugin.clone());
                 }

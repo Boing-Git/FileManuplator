@@ -130,6 +130,17 @@ impl Plugin {
         }
     }
 
+    /// Does this plugin take files of type `mime`? Its `mime_types` can be exact
+    /// (`text/csv`), a whole family (`video/*`) or `*/*`; none means any file.
+    pub fn accepts_mime(&self, mime: &str) -> bool {
+        self.mime_types.is_empty()
+            || self.mime_types.iter().any(|m| match m.strip_suffix("/*") {
+                Some("*") => true,
+                Some(family) => mime.split('/').next() == Some(family),
+                None => m == mime,
+            })
+    }
+
     /// File name to suggest for this plugin's output: the input's own name,
     /// or with the plugin's name as extension when `change_extension` is on.
     pub fn output_name(&self, input_name: &str) -> String {

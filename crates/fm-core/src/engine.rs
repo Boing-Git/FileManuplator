@@ -476,19 +476,24 @@ fn action_copy(
         dest
     };
 
-    // Copying a file onto itself truncates it to nothing before reading it.
-    if let (Ok(a), Ok(b)) = (fs::canonicalize(&src), fs::canonicalize(&dest))
+    copy_file(Path::new(&src), Path::new(&dest))
+}
+
+/// Copy `src` to `dest`, making the folders above it. Refuses to copy a file
+/// onto itself, which would truncate it to nothing before reading it.
+fn copy_file(src: &Path, dest: &Path) -> Result<(), String> {
+    if let (Ok(a), Ok(b)) = (fs::canonicalize(src), fs::canonicalize(dest))
         && a == b
     {
         return Err(format!(
             "Copy failed: '{}' is the input file itself; choose another folder or name.",
-            dest
+            dest.display()
         ));
     }
-    if let Some(parent) = Path::new(&dest).parent() {
+    if let Some(parent) = dest.parent() {
         let _ = fs::create_dir_all(parent);
     }
-    fs::copy(&src, &dest).map_err(|e| format!("Copy failed: {}", e))?;
+    fs::copy(src, dest).map_err(|e| format!("Copy failed: {}", e))?;
     Ok(())
 }
 
@@ -508,28 +513,26 @@ fn action_regex_copy(
         }
     }
 
-    let src = ctx.file_path.clone();
-    let dest = Path::new(&ctx.output_dir).join(&filename);
-
-    if let Some(parent) = dest.parent() {
-        let _ = fs::create_dir_all(parent);
-    }
-
-    fs::copy(&src, &dest).map_err(|e| format!("Copy failed: {}", e))?;
-    Ok(())
+    copy_file(
+        Path::new(&ctx.file_path),
+        &Path::new(&ctx.output_dir).join(&filename),
+    )
 }
 
+/// Delete `target_file` (or `target_path`, the name `write_text` uses). Which
+/// file must be said: guessing the input would throw away the user's original.
 fn action_delete(
     step: &PipelineStep,
     ctx: &FileContext,
     state: &HashMap<String, String>,
 ) -> Result<(), String> {
-    let target = resolve(step.target_file.as_ref(), ctx, state);
-    let target = if target.is_empty() {
-        ctx.file_path.clone()
-    } else {
-        target
-    };
+    let mut target = resolve(step.target_file.as_ref(), ctx, state);
+    if target.is_empty() {
+        target = resolve(step.target_path.as_ref(), ctx, state);
+    }
+    if target.is_empty() {
+        return Err("delete requires target_file".to_string());
+    }
     let path = Path::new(&target);
     if path.exists() {
         if path.is_dir() {
@@ -1085,6 +1088,52 @@ mod tests {
         };
         assert!(execute_pipeline(&[step], &ctx, &HashMap::new()).is_err());
         assert_eq!(fs::read_to_string(&file).unwrap(), "precious");
+    }
+
+    #[test]
+    fn renaming_a_file_to_its_own_name_is_refused() {
+        let dir = std::env::temp_dir().join("fm_regex_copy_self");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("My Movie.mkv");
+        fs::write(&file, "precious").unwrap();
+        let ctx = FileContext::from_paths(&file, &file, "video/x-matroska");
+        let step = PipelineStep {
+            step: 1,
+            action: "regex_copy".into(),
+            rules: Some(vec![]),
+            ..Default::default()
+        };
+        assert!(execute_pipeline(&[step], &ctx, &HashMap::new()).is_err());
+        assert_eq!(fs::read_to_string(&file).unwrap(), "precious");
+    }
+
+    #[test]
+    fn delete_removes_what_it_names_and_never_guesses_the_input() {
+        let dir = std::env::temp_dir().join("fm_delete");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let input = dir.join("original.txt");
+        fs::write(&input, "precious").unwrap();
+        let ctx = FileContext::from_paths(&input, &dir.join("out.txt"), "text/plain");
+        let delete = |file: Option<&str>, path: Option<&str>| {
+            fs::write(dir.join("temp.txt"), "scrap").unwrap();
+            let step = PipelineStep {
+                step: 1,
+                action: "delete".into(),
+                target_file: file.map(Into::into),
+                target_path: path.map(Into::into),
+                ..Default::default()
+            };
+            let result = execute_pipeline(&[step], &ctx, &HashMap::new());
+            assert!(input.exists(), "the input file was deleted");
+            (result.is_ok(), dir.join("temp.txt").exists())
+        };
+        let temp = "{file.dir}/temp.txt";
+        assert_eq!(delete(Some(temp), None), (true, false));
+        assert_eq!(delete(None, Some(temp)), (true, false));
+        assert_eq!(delete(None, None), (false, true));
+        assert_eq!(delete(Some(""), None), (false, true));
     }
 
     #[test]

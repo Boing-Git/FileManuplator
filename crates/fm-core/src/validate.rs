@@ -78,6 +78,19 @@ pub fn external_actions(plugin: &Plugin) -> Vec<String> {
     found
 }
 
+/// Does the pipeline read values from the plugin's own widgets? Then it only
+/// works from its tab, and can't be offered as a plain conversion target.
+pub fn needs_its_tab(plugin: &Plugin) -> bool {
+    let ids: Vec<&str> = plugin.ui.iter().filter_map(|w| w.id.as_deref()).collect();
+    plugin.pipeline.values().flatten().any(|step| {
+        step.template_strings()
+            .iter()
+            .chain(&step.condition)
+            .flat_map(|text| placeholders(text))
+            .any(|name| ids.contains(&name.split('.').next().unwrap_or_default()))
+    })
+}
+
 /// Variables the engine always provides.
 const BUILTIN_VARS: &[&str] = &[
     "file.path",
@@ -438,6 +451,13 @@ pub fn validate(plugin: &Plugin) -> Vec<Diagnostic> {
                     ("target_path", step.target_path.is_none()),
                     ("text", step.text.is_none() && step.text_content.is_none()),
                 ],
+                "delete" => [
+                    (
+                        "target_file",
+                        step.target_file.is_none() && step.target_path.is_none(),
+                    ),
+                    ("", false),
+                ],
                 "exec" => [("program", step.program.is_none()), ("", false)],
                 "regex_copy" => [("rules", step.rules.is_none()), ("", false)],
                 "resize" => [
@@ -629,6 +649,45 @@ action = "copy"
             d.iter().any(|m| m.contains("requires 'chunk_size'")),
             "{d:?}"
         );
+    }
+
+    #[test]
+    fn catches_a_delete_that_names_no_file() {
+        let d = check(&BASE.replace(r#"action = "copy""#, r#"action = "delete""#));
+        assert!(
+            d.iter().any(|m| m.contains("requires 'target_file'")),
+            "{d:?}"
+        );
+    }
+
+    #[test]
+    fn mime_types_match_exactly_by_family_or_anything() {
+        let accepts = |types: &str, mime: &str| {
+            let src = BASE.replace(
+                "target = \"t\"",
+                &format!("target = \"t\"\nmime_types = [{types}]"),
+            );
+            toml::from_str::<Plugin>(&src).unwrap().accepts_mime(mime)
+        };
+        assert!(accepts(r#""text/csv""#, "text/csv"));
+        assert!(!accepts(r#""text/csv""#, "text/plain"));
+        assert!(accepts(r#""video/*""#, "video/x-matroska"));
+        assert!(!accepts(r#""video/*""#, "audio/ogg"));
+        assert!(!accepts(r#""image/*""#, "imagery/x"));
+        assert!(accepts(r#""*/*""#, "application/zip"));
+        assert!(accepts("", "application/zip"));
+    }
+
+    #[test]
+    fn a_pipeline_that_reads_widgets_needs_its_tab() {
+        let with = |setting: &str| {
+            let src = format!("{BASE}{setting}\n[[ui]]\ntype = \"slider\"\nid = \"crf\"\n");
+            needs_its_tab(&toml::from_str::<Plugin>(&src).unwrap())
+        };
+        assert!(!with("destination = \"{output.path}\""));
+        assert!(with("destination = \"{output.dir}/{crf}\""));
+        assert!(with("condition = \"{crf} > 20\""));
+        assert!(with("crop_data = \"{crf.crop_data}\""));
     }
 
     #[test]
