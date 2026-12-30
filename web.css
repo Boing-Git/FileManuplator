@@ -1,0 +1,168 @@
+/* What the web version adds to the phone app's app.css: the converter's extra
+   parts, and a layout for wide screens (M3's navigation rail). */
+
+.brand { border-radius: 10px; background: #6750a4; /* the icon's own colour, until it is here */ }
+
+/* While the scripts load: grey shapes where the first screen will be. */
+.bone { display: block; width: 100%; height: 12px; margin: 5px 0; border-radius: 6px; background: var(--m3-outline-variant); opacity: 0.6; animation: bone 900ms ease-in-out infinite alternate; }
+.bone.short { width: 45%; }
+.bone.title { width: 70%; height: 22px; border-radius: 11px; }
+.bone.dot { flex: none; width: 24px; height: 24px; margin: 0; border-radius: 8px; }
+.bone.word { width: 40px; height: 10px; margin: 4px 0; }
+.bones .pick { cursor: default; }
+@keyframes bone { to { opacity: 0.3; } }
+/* The first screen takes the shapes' place without sliding in; the later ones slide as always. */
+.starting .page { animation: arrive 200ms ease-out; }
+@keyframes arrive { from { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .bone { animation: none; } }
+a { color: var(--m3-primary); }
+a:focus-visible { outline: 2px solid var(--m3-secondary); outline-offset: 2px; }
+
+.stack,
+.about,
+.choice,
+.work {
+  display: flex;
+  flex-direction: column;
+}
+.stack { gap: 20px; }
+.about { gap: 24px; margin-top: 16px; }
+.choice { gap: 10px; }
+.choice h2,
+.about h2 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--m3-on-surface-variant);
+}
+.choice h2 { margin: 0; }
+.about .item > .icon,
+.about .item > span > .icon { color: var(--m3-primary); }
+.explain { margin: 0; }
+.name { overflow-wrap: anywhere; }
+.web .chip { height: 40px; }
+.web .chip[aria-checked="true"] { border-radius: 20px; }
+.chip:not([aria-checked="true"]) > span { display: none; } /* the tick's place, or the word sits off centre */
+.pick:hover { background: var(--m3-surface-container-high); }
+
+.item.link { color: inherit; text-decoration: none; transition: border-radius var(--fast-spatial), background-color var(--fast-effects); }
+.item.link:hover { background: var(--m3-surface-container-high); }
+.item.link:active { border-radius: 20px; }
+.foot { display: flex; gap: 24px; margin: 0; }
+.foot a { display: inline-flex; align-items: center; min-height: 48px; }
+
+/* Progress that knows how far it is, with M3's gap and stop dot. */
+.work { gap: 8px; padding: 16px; border-radius: 20px; background: var(--m3-surface-container); }
+.work-row { display: flex; align-items: center; justify-content: space-between; min-height: 40px; gap: 12px; }
+.work-row .supporting { font-variant-numeric: tabular-nums; }
+.btn.text { padding: 0 12px; color: var(--m3-primary); }
+.progress.known { position: relative; background: none; overflow: visible; }
+.progress.known::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--done) * 100%);
+  min-width: 4px;
+  animation: none;
+  transition: width 200ms linear;
+}
+.progress.known::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 calc(var(--done) * 100% + 4px);
+  border-radius: 9999px;
+  background: radial-gradient(circle 2px at calc(100% - 2px) 50%, var(--m3-primary) 2px, transparent 2.5px) var(--m3-secondary-container);
+  transition: left 200ms linear;
+}
+
+.result { scroll-margin: 80px 0 calc(var(--nav-bar) + 16px); }
+.result-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.result-head .btn { flex: none; min-height: 48px; }
+.result video {
+  width: 100%;
+  max-height: 50dvh;
+  border-radius: 16px;
+  background: #000;
+}
+.result audio { width: 100%; }
+/* A tall photo and its crop box stay on one screen. */
+.crop-stage { width: fit-content; margin-inline: auto; max-width: calc(100% - 28px); }
+.crop-stage img { width: auto; max-width: 100%; max-height: 62dvh; }
+
+/* A file held over the page. */
+.drop-here {
+  position: fixed;
+  inset: 12px;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  border-radius: 48px;
+  background: var(--m3-primary-container);
+  color: var(--m3-on-primary-container);
+  font-size: 28px;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.96);
+  pointer-events: none;
+  transition: transform var(--fast-spatial), opacity var(--fast-effects), visibility 0s 150ms;
+}
+.dropping .drop-here { opacity: 0.96; visibility: visible; transform: none; transition-delay: 0s; }
+
+@media (min-width: 840px) {
+  body.web { --rail: 96px; padding: 0 0 0 var(--rail); }
+  .web .nav-bar {
+    inset: 0 auto 0 0;
+    width: var(--rail);
+    min-height: 0;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 88px 0 24px;
+    background: var(--m3-surface);
+  }
+  .web .nav-item { flex: none; min-height: 56px; }
+  .web .brand { position: fixed; left: calc(var(--rail) / 2 - 24px); top: 16px; z-index: 6; width: 48px; height: 48px; border-radius: 14px; }
+  .web .result { scroll-margin: 80px 0 24px; }
+  .web .top-bar { z-index: 6; padding-inline: 32px 24px; }
+  .web .top-bar h1 { font-size: 28px; }
+  .web main { padding: 8px 32px 48px; }
+  .web .page { max-width: 720px; margin: 0; }
+  .web .pick { padding-block: 64px; }
+  .web .snackbar { bottom: 24px; }
+  .web .html-view iframe { height: calc(100dvh - var(--top-bar) - 220px); }
+  body.web.fullscreen { padding: 0; }
+  body.web.fullscreen .brand { display: none; }
+}
+@media (min-width: 1200px) {
+  /* The converter beside what it can do. */
+  .web .page:has(> .about) { max-width: 1180px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 40px; align-items: start; grid-template-rows: auto 1fr; }
+  .web .page:has(> .about) > :not(.about) { grid-column: 1; }
+  .web .about { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+}
+
+/* Effects: the picture, a small one of each effect to choose by eye, and its settings. */
+.fx-stage { display: grid; place-items: center; }
+.fx-actions { gap: 8px; }
+.web .nav-label { max-width: none; overflow: visible; letter-spacing: 0; }
+.fx-picture { display: block; max-width: 100%; max-height: 44dvh; border-radius: 20px; }
+.fx-kinds { display: flex; gap: 8px; margin-inline: -16px; padding: 4px 16px; overflow-x: auto; scrollbar-width: none; }
+.fx-kinds::-webkit-scrollbar { display: none; }
+.fx-kind {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--m3-on-surface-variant);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.fx-kind canvas { width: 72px; height: 72px; border-radius: 16px; transition: border-radius var(--fast-spatial), box-shadow var(--fast-effects); }
+.fx-kind[aria-checked="true"] { color: var(--m3-on-surface); }
+.fx-kind[aria-checked="true"] canvas { border-radius: 28px; box-shadow: 0 0 0 3px var(--m3-surface), 0 0 0 6px var(--m3-primary); }
+.fx-kind:focus-visible { outline: none; }
+.fx-kind:focus-visible canvas { outline: 3px solid var(--m3-secondary); outline-offset: 7px; }
+@media (min-width: 840px) { .fx-kinds { margin-inline: 0; padding-inline: 6px; } }
