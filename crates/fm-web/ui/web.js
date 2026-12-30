@@ -474,6 +474,7 @@ function converter() {
     over = 0;
     lift(false);
     if (!e.dataTransfer.files.length) return;
+    if (destinations[current].take?.(e.dataTransfer.files)) return; // the open tool wants it
     go(0);
     take(e.dataTransfer.files);
   });
@@ -495,6 +496,7 @@ function about() {
       h("div", { class: "list" },
         row("lock", "Your files stay with you", "Everything happens in your browser. Nothing is uploaded."),
         row("image", "Pictures", "PNG, JPG, WebP, GIF, BMP and TIFF. HEIC and AVIF open where your browser can show them."),
+        row("effects", "Photo effects", "Dots, letters, dither, slices, tiles or one long thread, drawn from your photo."),
         row("video", "Video and sound", "MP4, MOV, WebM and MKV, or just the sound as MP3, M4A or WAV."),
         row("file", "Documents", "Word, Markdown, HTML, EPUB, ODT and plain text."),
         row("split", "Big files", "Split them into parts, and join the parts again."),
@@ -558,6 +560,11 @@ window.FM_HOST = {
       split: '<path d="M4 5h16v5H4z"/><path d="M4 14.5h6v5H4zM14 14.5h6v5h-6z"/>',
     });
     return converter();
+  },
+  // Tools only this version has, after the plugins' own.
+  tools() {
+    ICONS.effects = '<circle cx="7" cy="7" r="3.2"/><circle cx="17" cy="7" r="2.2"/><circle cx="7" cy="17" r="2.2"/><circle cx="17" cy="17" r="1.2"/>';
+    return [Effects.tool()];
   },
   // PhotoForge's and the Trimmer's button.
   run: (slot, button, meta, file) =>

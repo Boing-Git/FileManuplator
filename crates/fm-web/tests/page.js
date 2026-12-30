@@ -216,6 +216,31 @@
       const { files } = await finish(root, [...root.querySelectorAll(".btn.filled")].pop());
       return `${files[0].name} ${kb(files[0])} ${await check(files[0], files[0].name.split(".").pop())}`;
     });
+    await test("Effects", async () => {
+      const root = tab("Effects");
+      give(root.querySelector("input[type=file]"), [png]);
+      const kinds = await until(() => (root.querySelectorAll(".fx-kind").length === 6 ? [...root.querySelectorAll(".fx-kind")] : null), 10000);
+      const said = [];
+      for (const kind of kinds) {
+        kind.click();
+        await wait(300);
+        caught.length = 0;
+        root.querySelector(".btn.filled").click();
+        const [file] = await until(() => caught.length && caught, 20000);
+        // Something is drawn: not one flat colour.
+        const p = await createImageBitmap(file);
+        const c = new OffscreenCanvas(p.width, p.height).getContext("2d");
+        c.drawImage(p, 0, 0);
+        const { data } = c.getImageData(0, 0, p.width, p.height);
+        const colours = new Set();
+        for (let i = 0; i < data.length; i += 4 * 997) colours.add(`${data[i]},${data[i + 1]},${data[i + 2]}`);
+        if (colours.size < 2) throw new Error(`${file.name} is one flat colour`);
+        if (Math.abs(p.width / p.height - 640 / 360) > 0.01) throw new Error(`${file.name} is ${p.width}x${p.height}`);
+        said.push(`${file.name} ${p.width}x${p.height} ${kb(file)}`);
+        await wait(500);
+      }
+      return said.join(", ");
+    });
     await test("HTML Runner", async () => {
       const root = tab("HTML");
       give(root.querySelector("input[type=file]"), [new File(["<h1>Hello</h1><script>document.title='x'</script>"], "page.html", { type: "text/html" })]);

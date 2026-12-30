@@ -9,6 +9,7 @@ filemanuplator in a web page, at [vehlidunia.com/apps/filemanuplator](https://ve
 | `ui/engine-worker.js` | Runs the engine in a worker. |
 | `ui/media.js` | Video and sound with [Mediabunny](https://mediabunny.dev) and the browser's own encoders, in place of FFmpeg. |
 | `ui/pandoc-worker.js` | Documents with pandoc's own WebAssembly build, fetched when the first one is converted. |
+| `ui/effects.js` | The Effects tab: a photo as dots, letters, dither, slices, tiles or one long thread. Plain canvas code, no engine. |
 | `ui/web.js`, `ui/web.css` | The converter, results and wide layout. `web.js` also stands in for the phone app's Rust side. |
 | `../fm-mobile/ui/app.js`, `app.css` | The rest of the page is the phone app's own. |
 | `build.mjs` | Builds all of it into `dist/`. |
@@ -30,4 +31,5 @@ cargo test
 
 * **The engine:** pictures, PhotoForge, the HTML Runner, and every plugin that starts no program.
 * **The browser:** pictures the engine can't open (HEIC, AVIF, SVG), photos stored sideways or with a colour profile, the Video Trimmer and Mp4 Optimize.
+* **Only here:** Effects. The apps would need it in `fm-core` or as a plugin.
 * **Only in the apps:** PDF, AVIF, AVI and animated GIF output, and the plugins that need `magick`, `par2` or `chdman`, or folders and drives.

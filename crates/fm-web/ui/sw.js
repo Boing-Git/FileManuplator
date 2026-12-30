@@ -4,7 +4,7 @@
 // Other games and apps share this site, so only caches of this one are touched.
 "use strict";
 const CACHE = "filemanuplator-1";
-const PAGE = ["./", "app.css", "web.css", "boot.js", "web.js", "app.js", "wasi.js", "engine-worker.js", "engine.wasm", "icon.svg", "manifest.webmanifest"];
+const PAGE = ["./", "app.css", "web.css", "boot.js", "web.js", "effects.js", "app.js", "wasi.js", "engine-worker.js", "engine.wasm", "icon.svg", "manifest.webmanifest"];
 
 addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PAGE)).then(() => skipWaiting())));
 addEventListener("activate", (e) =>

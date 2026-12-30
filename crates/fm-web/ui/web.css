@@ -125,3 +125,31 @@ a:focus-visible { outline: 2px solid var(--m3-secondary); outline-offset: 2px; }
   .web .page:has(> .about) > :not(.about) { grid-column: 1; }
   .web .about { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
 }
+
+/* Effects: the picture, a small one of each effect to choose by eye, and its settings. */
+.fx-stage { display: grid; place-items: center; }
+.fx-actions { gap: 8px; }
+.web .nav-label { max-width: none; overflow: visible; letter-spacing: 0; }
+.fx-picture { display: block; max-width: 100%; max-height: 44dvh; border-radius: 20px; }
+.fx-kinds { display: flex; gap: 8px; margin-inline: -16px; padding: 4px 16px; overflow-x: auto; scrollbar-width: none; }
+.fx-kinds::-webkit-scrollbar { display: none; }
+.fx-kind {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--m3-on-surface-variant);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.fx-kind canvas { width: 72px; height: 72px; border-radius: 16px; transition: border-radius var(--fast-spatial), box-shadow var(--fast-effects); }
+.fx-kind[aria-checked="true"] { color: var(--m3-on-surface); }
+.fx-kind[aria-checked="true"] canvas { border-radius: 28px; box-shadow: 0 0 0 3px var(--m3-surface), 0 0 0 6px var(--m3-primary); }
+.fx-kind:focus-visible { outline: none; }
+.fx-kind:focus-visible canvas { outline: 3px solid var(--m3-secondary); outline-offset: 7px; }
+@media (min-width: 840px) { .fx-kinds { margin-inline: 0; padding-inline: 6px; } }

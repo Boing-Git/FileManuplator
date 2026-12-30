@@ -761,6 +761,7 @@ async function start() {
   for (const info of usable.slice(0, 4)) {
     destinations.push({ title: info.plugin.tab.title, icon: info.plugin.tab.icon, view: pluginView(info) });
   }
+  destinations.push(...(host.tools?.() ?? []));
   buildNav();
   go(0);
 }
