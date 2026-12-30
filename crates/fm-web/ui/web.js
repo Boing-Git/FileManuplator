@@ -530,13 +530,20 @@ async function canMakeMp4() {
     return false; // no WebCodecs in this browser
   }
 }
+document.getElementById("nav").addEventListener("click", () => document.body.classList.remove("starting"), { capture: true, once: true });
 window.__TAURI__ = {
   core: {
     async invoke(command, args = {}) {
       // Prepared by build.sh, so the page is up before the engine is.
       const { plugins, schemes, swatches, imageTargets } = window.FM_BOOT;
       const mode = args.dark ? "dark" : "light";
-      if (command === "scheme") return (schemes[args.id] ?? schemes.lavender)[mode];
+      if (command === "scheme") {
+        const roles = (schemes[args.id] ?? schemes.lavender)[mode];
+        try {
+          localStorage.setItem("roles", JSON.stringify({ id: args.id, dark: !!args.dark, roles })); // index.html paints with them next time
+        } catch { /* storage off */ }
+        return roles;
+      }
       if (command === "swatches") return swatches[mode];
       if (command === "image_targets") return imageTargets;
       // A tool the browser can stand in for is not desktop-only here.

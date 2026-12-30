@@ -1,7 +1,20 @@
 /* What the web version adds to the phone app's app.css: the converter's extra
    parts, and a layout for wide screens (M3's navigation rail). */
 
-.brand { border-radius: 10px; }
+.brand { border-radius: 10px; background: #6750a4; /* the icon's own colour, until it is here */ }
+
+/* While the scripts load: grey shapes where the first screen will be. */
+.bone { display: block; width: 100%; height: 12px; margin: 5px 0; border-radius: 6px; background: var(--m3-outline-variant); opacity: 0.6; animation: bone 900ms ease-in-out infinite alternate; }
+.bone.short { width: 45%; }
+.bone.title { width: 70%; height: 22px; border-radius: 11px; }
+.bone.dot { flex: none; width: 24px; height: 24px; margin: 0; border-radius: 8px; }
+.bone.word { width: 40px; height: 10px; margin: 4px 0; }
+.bones .pick { cursor: default; }
+@keyframes bone { to { opacity: 0.3; } }
+/* The first screen takes the shapes' place without sliding in; the later ones slide as always. */
+.starting .page { animation: arrive 200ms ease-out; }
+@keyframes arrive { from { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .bone { animation: none; } }
 a { color: var(--m3-primary); }
 a:focus-visible { outline: 2px solid var(--m3-secondary); outline-offset: 2px; }
 

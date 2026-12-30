@@ -18,21 +18,51 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="FileManuplator" />
+    <link rel="preload" href="icon.svg" as="image" fetchpriority="high" />
+    <script>
+      // The colours chosen last time (web.js keeps them), before anything is drawn: no flash of the standard ones.
+      try {
+        const look = JSON.parse(localStorage.getItem("appearance") || "{}"), kept = JSON.parse(localStorage.getItem("roles"));
+        const dark = look.mode === "dark" || (look.mode !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (kept && kept.id === (look.scheme || "lavender") && kept.dark === dark) {
+          const root = document.documentElement.style;
+          for (const [role, hex] of Object.entries(kept.roles)) root.setProperty(`--m3-${role.replaceAll("_", "-")}`, hex);
+          root.colorScheme = dark ? "dark" : "light";
+        }
+      } catch { /* no storage: the standard colours */ }
+    </script>
     <link rel="stylesheet" href="app.css" />
     <link rel="stylesheet" href="web.css" />
   </head>
-  <body class="web">
+  <body class="web starting">
     <header class="top-bar">
       <img class="brand" src="icon.svg" alt="" width="32" height="32" />
-      <h1 id="title">FileManuplator</h1>
+      <h1 id="title">Converter</h1>
       <button class="icon-button" id="scheme-button" type="button" aria-label="Colour scheme"></button>
     </header>
 
     <main id="page" tabindex="-1">
-      <noscript><p class="lede">FileManuplator converts files right in your browser, so it needs JavaScript.</p></noscript>
+      <noscript><style>.bones, #nav { display: none; }</style><p class="lede">FileManuplator converts files right in your browser, so it needs JavaScript.</p></noscript>
+      <!-- The first screen's shapes while the scripts load; app.js puts the real one in their place. -->
+      <div class="page bones" aria-hidden="true">
+        <div class="pick"><span class="pick-icon"></span><i class="bone title"></i><i class="bone"></i><i class="bone short"></i></div>
+        <div class="about"><div class="list">
+          <div class="item"><i class="bone dot"></i><div class="item-text"><i class="bone short"></i><i class="bone"></i></div></div>
+          <div class="item"><i class="bone dot"></i><div class="item-text"><i class="bone short"></i><i class="bone"></i></div></div>
+          <div class="item"><i class="bone dot"></i><div class="item-text"><i class="bone short"></i><i class="bone"></i></div></div>
+          <div class="item"><i class="bone dot"></i><div class="item-text"><i class="bone short"></i><i class="bone"></i></div></div>
+          <div class="item"><i class="bone dot"></i><div class="item-text"><i class="bone short"></i><i class="bone"></i></div></div>
+        </div></div>
+      </div>
     </main>
 
-    <nav class="nav-bar" id="nav" aria-label="Tools"></nav>
+    <nav class="nav-bar" id="nav" aria-label="Tools">
+      <span class="nav-item"><span class="nav-indicator"><i class="bone dot"></i></span><i class="bone word"></i></span>
+      <span class="nav-item"><span class="nav-indicator"><i class="bone dot"></i></span><i class="bone word"></i></span>
+      <span class="nav-item"><span class="nav-indicator"><i class="bone dot"></i></span><i class="bone word"></i></span>
+      <span class="nav-item"><span class="nav-indicator"><i class="bone dot"></i></span><i class="bone word"></i></span>
+      <span class="nav-item"><span class="nav-indicator"><i class="bone dot"></i></span><i class="bone word"></i></span>
+    </nav>
 
     <div class="drop-here" aria-hidden="true"><strong>Drop it here</strong></div>
     <div class="snackbar" id="snackbar" role="status" aria-live="polite" hidden></div>
